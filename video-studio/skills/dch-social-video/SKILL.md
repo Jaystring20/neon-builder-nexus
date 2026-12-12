@@ -18,7 +18,7 @@ Builds on three skills: `hook-story-post` (the story), `hyperframes` + `hyperfra
 ## Look
 
 - DCH: ground #0F131A, card #161B24, text #EFF4F4, muted #8D97A8, teal #4ED0CC (primary), orange #E0793E (one use, the last item). Square corners. Bricolage Grotesque 800 headlines, Poppins body, JetBrains Mono labels. Blueprint grid and soft teal glow.
-- BuildWithJA: #210044 deep purple base, orange #FF9D03 accent only, Poppins ExtraBold, JetBrains Mono for counters only.
+- BuildWithJA: #330065 brand purple (the logo purple), #210044 deep purple base for video, orange #FF9D03 as accent or full background (white or black on it), Poppins ExtraBold, JetBrains Mono for counters only.
 - Fonts and logo must be local files inside the composition (`assets/`), never remote.
 
 ## Structure

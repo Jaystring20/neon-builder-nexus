@@ -126,7 +126,7 @@ Fix anything below 4 before delivering. Show the user the draft and get approval
 - Goes to the personal LinkedIn profile only. No DCH branding.
 - Readers: founders with inconsistent leads, professionals building a personal brand, people with an idea but no technical background, mainly in Africa.
 - Voice: plain, practical, first person. Short sentences, no hype, no em-dashes. Show a build people can copy.
-- Colours: deep purple #330065 and white backgrounds. Orange #FF9D03 as accent only, never a background, never text on white. Fonts: Poppins, with JetBrains Mono for page counters only.
+- Colours: brand purple #330065 (the logo purple), orange #FF9D03 and white are the brand colours, with black in some logo versions. Orange works as an accent and as a full background, with white or black on it. On white, use orange for headlines and the logo, not small body text. Fonts: Poppins, with JetBrains Mono for page counters only.
 - Images: real photos of Jeremiah only.
 - No client results or testimonials exist yet. Do not invent them.
 - Current toolkit and CTA: the Lead Source Audit, "Comment LEADS".

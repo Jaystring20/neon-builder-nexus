@@ -28,6 +28,14 @@ python3 -m venv ~/.video-skill
 ~/.video-skill/bin/pip install -q -U "yt-dlp[default]" faster-whisper
 ln -sf ~/.video-skill/bin/yt-dlp /usr/local/bin/yt-dlp 2>/dev/null || true
 
+# Live audio cleanup: DeepFilterNet3 (weights from Hugging Face, safetensors) and Demucs, in their own venv
+python3 -m venv ~/.audio-clean
+~/.audio-clean/bin/pip install -q torch deepfilternet safetensors demucs || echo "Audio cleanup install failed; see skills/live-audio-cleanup/SKILL.md"
+mkdir -p ~/.audio-clean/DeepFilterNet3
+for f in config.ini model.safetensors; do
+  curl -sfL -o ~/.audio-clean/DeepFilterNet3/$f https://huggingface.co/fal/DeepFilterNet3/resolve/main/$f || echo "FAILED: DeepFilterNet3 $f"
+done
+
 # Claude Shorts (long video to vertical clips). install.sh needs rsync, so copy by hand.
 tmp="$(mktemp -d)"; git clone -q --depth 1 https://github.com/AgriciDaniel/claude-shorts.git "$tmp/cs"
 mkdir -p ~/.claude/skills/shorts/{scripts,references,remotion}

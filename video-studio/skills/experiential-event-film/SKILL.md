@@ -1,0 +1,67 @@
+---
+name: experiential-event-film
+description: Build a short cinematic film of a training, workshop or experiential learning event from live footage, a narrated story, voice-overs and testimonials. Covers a corporate intro in the "black card, claim cards, kinetic words" style, match cuts between illustrated story characters and the real participants, a lessons montage synced to the narrator, testimonials, and an end card. Use for event recaps, facilitator showreels and client case films that must stay under a set length.
+---
+
+# Experiential event film
+
+Learned on a client film of a leadership training simulation. The film is an allegory: illustrated story characters stand for the real groups in the room, and the facilitator plays the prince. It went through more than 20 versions. The rules below come from the client's corrections.
+
+Load `live-audio-cleanup` for all sound work, `ffmpeg-skill` for rendering and `talking-head-effects` for effect ideas.
+
+## Structure that worked (16:9, 1080p, hard cap 3:30)
+
+| Beat | What it does |
+|---|---|
+| Intro (about 36 s) | Company intro in the reference style, below. Ends on the film title. |
+| Story chapters | Narration over the illustrated deck art (Ken Burns push), interleaved with the live beats below. |
+| Bridge, prince | The facilitator in a split screen with the story's prince. |
+| Tribes | Each group: art push, zoom-through into the real group, freeze frame, name card with a thud. |
+| Story in the room | The facilitator telling the story live, with captions. |
+| Lessons montage | The narrator's lesson line; each lesson word lands on a matching live shot. |
+| Voices from the room | Two or three testimonials, trimmed to the praise and the learning. |
+| Close | A question card, then an end card with the title, client, facilitator, the lessons and the logo. |
+
+Write a `plan.py` that holds the order and lengths, and emits `timeline.json`. Have the audio and assembly scripts read that file, so a change of order or length flows everywhere.
+
+## Corporate intro (the claim-card reference pattern)
+
+The client's reference was an experiential-events company's promo video. Study a reference by frames and transcript before building: make 1 fps contact sheets with `tile=8x6` and run faster-whisper. Never claim to have reviewed a video you could not open. Ask for an upload instead.
+
+1. **Black card, about 3 s.** One small, plain line of company positioning, with the music alone.
+2. **A participant's honest framing** of the problem ("the training we are used to… review all the slides… this is something different"). Start from their first word, and cover long pauses and soft-focus starts with b-roll.
+3. **A slow dissolve (0.9 s) into the facilitator's answer** ("But we beg to differ"). It must be smooth: an L-cut with the music rising under it, no hit.
+4. **Claim cards.** Full-frame deep panels at about 75 to 88% opacity over moving footage, with heavy sans type and a gold script accent. Cut each one in on the voice-over line it supports.
+5. **Kinetic words** on the voice-over's verbs (LEARN, GROW, HAVE FUN, BREAK DOWN THE WALLS), cut on the word with a soft hit.
+6. **Past-programme cards**, then the title. Tie the past work to *this* film. A card without that link reads as a random list, and the client rejected it.
+
+## Facts and claims (the client cares most about this)
+
+- Use only facts the client gave or that are on their website. Prefer the site's own wording for years and reach.
+- Separate **company** claims from the **founder's personal** record. Leave personal roles, jobs, academic posts and personal metrics out of a company film. Personal client lists and scores ("his clients", "his NPS") stay out until the client confirms they belong to the company.
+- Describe a client engagement by its programme and audience, not by nationality ("a six-week inclusive culture programme for the board and senior leaders").
+- Use only the outcome the activity was meant to teach. Drop a scoreboard or scores if the client wants the lesson instead.
+- Never use footage of sensitive internal discussions such as team finances. Cut complaints out of testimonials, for example about the training's timing.
+- No em-dashes in on-screen copy.
+
+## Match cuts between story art and real people
+
+- Tribe: `push` (zoompan 1.00 to 1.16 over 1 s on the deck art), then `xfade=transition=zoomin:duration=0.3` into the live clip, then a freeze (`trim` 0.45 s + `tpad=stop_mode=clone:stop_duration=0.5`, with saturation and contrast slightly up), then the name-card overlay. Add a whoosh, hit and thud.
+- Prince: an `hstack` split screen of the art and the facilitator, with the line about the prince.
+- Check that each card names the right group. Confirm group names with the client, because transcripts mishear made-up names.
+
+## Lessons montage
+
+Take the narrator's exact word times for each lesson word. Cut to a matching shot (trading cards for Trade, a table deal for Negotiation, people celebrating together for Partnership, and so on). Bring the word in 0.15 to 0.2 s before it is spoken, and finish with all the words together on one line. Use the same line on the end card.
+
+## Rendering rules that prevent bugs
+
+- Every `xfade` input needs the same timebase. Use `fps=25,settb=AVTB` in that order (`fps` resets the timebase).
+- Make each segment exactly its planned length: `tpad=stop_mode=clone` then `trim=0:<dur>`. Probe every segment.
+- Render overlays (lower thirds, cards, kinetic words, end card) as HTML through Playwright, with `omitBackground: true` screenshots. Fade them in with `format=rgba,fade=...:alpha=1` and `overlay=enable='between(t,a,b)'`.
+- Captions: write an ASS file per segment with `\fad(150,150)`. Keep them clear of the cards, which sit bottom-left at about 160 px.
+- Keep the master (CRF 18) and send a review copy (CRF 24). Check the length against the cap and the loudness on every version.
+
+## Review loop
+
+After each version, make a contact sheet of key moments and look at it before sending. Give a short "what changed and where" with timecodes. Ask for reference material as soon as you can't access it, and keep a running list of the client's corrections so they are not repeated.

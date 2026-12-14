@@ -12,6 +12,13 @@ Run `video-studio/install.sh`, then restart Claude Code.
 4. `dch-video-qa`: read-only check before publishing
 5. `dch-studio-publisher`: Postiz drafts only, after approval
 
+## Our own skills
+
+- `dch-social-video`, `hook-story-post`: DCH and BuildWithJA social video.
+- `talking-head-effects`, `speaker-reframe`: talking-head effects and 9:16 reframing.
+- `live-audio-cleanup`: models for room audio (DeepFilterNet3 speech enhancement, speaker focus, Demucs htdemucs, faster-whisper word timings) and the blend recipe.
+- `experiential-event-film`: event and training films (intro in the claim-card style, story-to-real match cuts, lessons montage, testimonials, fact rules).
+
 ## Not installed (and why)
 
 - Ghost Editor: Apple-silicon Mac only.

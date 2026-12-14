@@ -12,6 +12,7 @@ Report what was cut, the final duration, and the output paths.
 - Always: `ffmpeg-skill`, `dch-social-video`.
 - Long to short: `shorts`. Captions: `caption-animation`. Rhythm: `beat-sync-editing`. Audio: `soundtrack`, `audiogram` (audio-only clips).
 - Overlays and extras: `lower-thirds` (name straps as transparent video), `talking-head-b-roll` (graphics over a talking head, drawn from what is said), `photo-slideshow`.
+- Live or event recordings: `live-audio-cleanup` (DeepFilterNet3 cleaning, speaker focus from word timings, Demucs separation, music bed and ducking) and `experiential-event-film` (event recap and case-film structure, intro, match cuts, lessons montage).
 - Delivery: `video-delivery-specs` for per-platform specs, bitrate and the pre-delivery checklist.
 - Do not use `talking-head` (it creates a synthetic person); real footage only.
 - Talking heads: `talking-head-effects` to know which effects need a speaker matte or a sharp still, so the cut master leaves room for them.

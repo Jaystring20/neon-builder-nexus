@@ -7,7 +7,7 @@ description: Build a short cinematic film of a training, workshop or experientia
 
 Learned on a client film of a leadership training simulation. The film is an allegory: illustrated story characters stand for the real groups in the room, and the facilitator plays the prince. It went through more than 20 versions. The rules below come from the client's corrections.
 
-Load `live-audio-cleanup` for all sound work, `ffmpeg-skill` for rendering and `talking-head-effects` for effect ideas.
+This skill stands alone; it needs only ffmpeg, Python with numpy, faster-whisper for word timings, and Playwright for overlays. If the `live-audio-cleanup` skill is installed, use it for the sound; otherwise follow the short audio section below. Helper scripts are in this skill's `scripts/` folder (`$SKILL` below).
 
 ## Structure that worked (16:9, 1080p, hard cap 3:30)
 
@@ -26,7 +26,7 @@ Write a `plan.py` that holds the order and lengths, and emits `timeline.json`. H
 
 ## Corporate intro (the claim-card reference pattern)
 
-The client's reference was an experiential-events company's promo video. Study a reference by frames and transcript before building: make 1 fps contact sheets with `tile=8x6` and run faster-whisper. Never claim to have reviewed a video you could not open. Ask for an upload instead.
+The client's reference was an experiential-events company's promo video. Study a reference by frames and transcript before building: make 1 fps contact sheets (`bash $SKILL/scripts/contact_sheet.sh ref.mp4 sheet.jpg`) and run faster-whisper. Never claim to have reviewed a video you could not open. Ask for an upload instead.
 
 1. **Black card, about 3 s.** One small, plain line of company positioning, with the music alone.
 2. **A participant's honest framing** of the problem ("the training we are used to… review all the slides… this is something different"). Start from their first word, and cover long pauses and soft-focus starts with b-roll.
@@ -58,9 +58,17 @@ Take the narrator's exact word times for each lesson word. Cut to a matching sho
 
 - Every `xfade` input needs the same timebase. Use `fps=25,settb=AVTB` in that order (`fps` resets the timebase).
 - Make each segment exactly its planned length: `tpad=stop_mode=clone` then `trim=0:<dur>`. Probe every segment.
-- Render overlays (lower thirds, cards, kinetic words, end card) as HTML through Playwright, with `omitBackground: true` screenshots. Fade them in with `format=rgba,fade=...:alpha=1` and `overlay=enable='between(t,a,b)'`.
+- Render overlays (lower thirds, cards, kinetic words, end card) as HTML through Playwright: put each card in a 1920x1080 element with an id and run `node $SKILL/scripts/render_overlays.js cards.html outdir id1 id2 ...` to get transparent PNGs. Fade them in with `format=rgba,fade=...:alpha=1` and `overlay=enable='between(t,a,b)'`.
 - Captions: write an ASS file per segment with `\fad(150,150)`. Keep them clear of the cards, which sit bottom-left at about 160 px.
 - Keep the master (CRF 18) and send a review copy (CRF 24). Check the length against the cap and the loudness on every version.
+
+## Audio in brief (when live-audio-cleanup is not installed)
+
+- Clean each live clip (at least `afftdn` and `highpass`). Between the main speaker's words, pull the room down about 18 dB using the word timings, but never on group chants.
+- Separate a narration with baked-in music (Demucs `--two-stems vocals`) and build the music bed from the steady passages of the music stem.
+- Match each voice's level, fade every join, and duck the music to about 0.3 under speech, filling gaps shorter than 1.4 s.
+- Master with `loudnorm=I=-16:TP=-1.5:LRA=11`.
+- Check that every clip ends after its last spoken word.
 
 ## Review loop
 

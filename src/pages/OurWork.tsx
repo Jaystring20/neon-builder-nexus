@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import ContactCTASection from "@/components/ContactCTASection";
 import ProjectFilm from "@/components/ProjectFilm";
 import PagePreview from "@/components/PagePreview";
-import { NEEDS, forNeed, needLabel, type Need, type PortfolioProject } from "@/data/portfolio";
+import { NEEDS, forNeed, needLabel, onPlatformDomain, type Need, type PortfolioProject } from "@/data/portfolio";
 import { usePortfolio } from "@/hooks/useSiteContent";
 
 // Copy: docs/our-work-copy.md. Real screenshots only (PRODUCT.md, principle
@@ -20,11 +20,22 @@ import { usePortfolio } from "@/hooks/useSiteContent";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-const hasCase = (p: PortfolioProject) => Boolean(p.story && p.image);
+// A full case study needs a story and a screenshot, and a real domain: builds
+// that only have a platform address go to the bottom list until they do.
+const hasCase = (p: PortfolioProject) => Boolean(p.story && p.image) && !onPlatformDomain(p);
 
 // A link to the live site when there is one, otherwise a plain frame. The
 // capture scrolls on hover (PagePreview), so a tall page shows itself.
-const CaseImage = ({ project, className = "" }: { project: PortfolioProject; className?: string }) => {
+const CaseImage = ({
+  project,
+  className = "",
+  label = true,
+}: {
+  project: PortfolioProject;
+  className?: string;
+  /** Show the address over the capture. Off for small thumbnails, which already sit beside a link. */
+  label?: boolean;
+}) => {
   const Frame = project.url ? "a" : "div";
   return (
     <Frame
@@ -43,15 +54,17 @@ const CaseImage = ({ project, className = "" }: { project: PortfolioProject; cla
       ) : (
         <div aria-hidden="true" className="story-standin absolute inset-0" />
       )}
-      <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/95 to-transparent px-5 pb-4 pt-14 text-sm font-medium text-foreground">
-        {project.displayDomain}
-        {project.url && (
-          <ArrowUpRight
-            aria-hidden="true"
-            className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        )}
-      </span>
+      {label && (
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/95 to-transparent px-5 pb-4 pt-14 text-sm font-medium text-foreground">
+          {project.displayDomain}
+          {project.url && (
+            <ArrowUpRight
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          )}
+        </span>
+      )}
     </Frame>
   );
 };
@@ -151,7 +164,9 @@ const OurWork = () => {
 
   const results = useMemo(() => forNeed(projects, need), [projects, need]);
   const cases = results.filter(hasCase);
-  const ledger = results.filter((p) => !hasCase(p));
+  const ledger = results
+    .filter((p) => !hasCase(p))
+    .sort((a, b) => Number(onPlatformDomain(a)) - Number(onPlatformDomain(b)));
   const [lead, ...rest] = cases;
 
   // The grid is two columns. A film makes a case wide, and so does a last
@@ -312,7 +327,7 @@ const OurWork = () => {
                     {...reveal(i)}
                     className="grid scroll-mt-44 gap-5 py-8 sm:grid-cols-[11rem_1fr] sm:items-center md:grid-cols-[11rem_1fr_auto] md:gap-8"
                   >
-                    <CaseImage project={project} className="aspect-[16/10]" />
+                    <CaseImage project={project} label={false} className="aspect-[16/10]" />
                     <div>
                       <p className="text-sm font-medium text-primary">{project.category}</p>
                       <h3 className="mt-1 font-heading text-xl font-medium tracking-tight text-foreground">

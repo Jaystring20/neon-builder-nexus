@@ -1,4 +1,4 @@
-import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Leaf, ShoppingBag, Briefcase, HeartPulse, Eye } from "lucide-react";
+import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Leaf, ShoppingBag, Briefcase, HeartPulse, Eye, CalendarDays } from "lucide-react";
 
 import vieraAmberImg from "@/assets/portfolio/viera-amber.webp";
 import innerspaceImg from "@/assets/portfolio/innerspace-interior-design.webp";
@@ -206,6 +206,24 @@ export const portfolioProjects: PortfolioProject[] = [
         poster: fitnessReligionReelPoster,
         label: "2004 Steps reel (0:37)",
       },
+    },
+  },
+  {
+    id: "yali-summit",
+    title: "YALI Network Nigeria Summit",
+    category: "Community & Events",
+    description:
+      "The registration and sponsorship platform for a national civic summit on AI and digital innovation: five ways to register, five sponsor tiers and a full-day programme for a hybrid event in Lagos.",
+    tags: ["Event Registration", "Sponsorship", "Civic Tech"],
+    url: "https://summit-connect-flow.vercel.app/",
+    displayDomain: "YALI Network Nigeria Summit",
+    icon: CalendarDays,
+    image: screenshot("yali-summit"),
+    story: {
+      problem:
+        "One national summit, five kinds of attendee and sponsors to win, with free places for verified delegates and a ticket for everyone else.",
+      built: ["Five-path registration", "Sponsor tiers and inquiry", "Full-day programme"],
+      outcome: "Five registration paths, five sponsor tiers and 22 sessions across four sector tracks, on one platform.",
     },
   },
   {

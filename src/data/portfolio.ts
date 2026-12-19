@@ -326,6 +326,20 @@ export const portfolioCategories = [
   ...Array.from(new Set(portfolioProjects.map((p) => p.category))),
 ];
 
+/**
+ * True while a project only has a platform address (lovable.app, vercel.app),
+ * not its own domain. Those sit at the very bottom of Our Work until a real
+ * domain is confirmed; set `url` to the real one and they move up by themselves.
+ */
+export const onPlatformDomain = (p: PortfolioProject): boolean => {
+  if (!p.url) return false;
+  try {
+    return /\.(lovable\.app|vercel\.app)$/.test(new URL(p.url).hostname);
+  } catch {
+    return false;
+  }
+};
+
 const rank = (p: PortfolioProject) => (p.story ? 2 : 0) + (p.image ? 1 : 0);
 
 /**

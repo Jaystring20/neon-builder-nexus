@@ -1,11 +1,9 @@
-import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Leaf, ShoppingBag, Briefcase, HeartPulse, Eye, CalendarDays, Building2 } from "lucide-react";
+import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Briefcase, HeartPulse, Eye, CalendarDays, Building2 } from "lucide-react";
 
 import vieraAmberImg from "@/assets/portfolio/viera-amber.webp";
 import innerspaceImg from "@/assets/portfolio/innerspace-interior-design.webp";
 import discoveryImg from "@/assets/portfolio/the-discovery-church.png";
 import fitnessReligionImg from "@/assets/portfolio/fitness-religion.webp";
-import ecopathImg from "@/assets/portfolio/ecopath-circular-economy.webp";
-import everythingHouseholdImg from "@/assets/portfolio/everything-household.webp";
 import digitechImg from "@/assets/portfolio/digitech-strategist.webp";
 import fitnessReligionFilmPoster from "@/assets/portfolio/film/fitness-religion-poster.webp";
 import fitnessReligionTeaserMp4 from "@/assets/portfolio/film/fitness-religion-teaser.mp4";
@@ -28,6 +26,35 @@ const screenshots = import.meta.glob("/src/assets/portfolio/*.{png,jpg,jpeg,webp
 export const screenshot = (id: string): string | undefined =>
   Object.entries(screenshots).find(([path]) => path.split("/").pop()!.replace(/\.[a-z]+$/, "") === id)?.[1];
 
+/**
+ * What a visitor needs, in the order they are offered. A project lists the
+ * needs it proves, first one primary. The Our Work filter, the order of the
+ * results and the homepage strip all read from this, so a visitor who arrives
+ * with a problem gets the closest build first instead of a gallery.
+ *
+ * Only list a need a project demonstrably covers: each one is read off the
+ * live site, not claimed.
+ */
+export type Need = "brand" | "commerce" | "booking" | "registration" | "ai" | "community";
+
+export const NEEDS: { id: Need; label: string }[] = [
+  { id: "brand", label: "Brand or company site" },
+  { id: "commerce", label: "Selling online" },
+  { id: "booking", label: "Bookings" },
+  { id: "registration", label: "Registration and events" },
+  { id: "ai", label: "AI in the product" },
+  { id: "community", label: "Community and content" },
+];
+
+/**
+ * Projects taken off the portfolio on purpose. An edit saved in /admin before
+ * the removal can still list them, and the admin list wins over this file,
+ * so usePortfolio drops these ids whatever the saved list says.
+ */
+export const RETIRED_PROJECT_IDS: ReadonlySet<string> = new Set(["ecopath", "everything-household"]);
+
+export const needLabel = (id: Need) => NEEDS.find((n) => n.id === id)?.label ?? id;
+
 export interface PortfolioProject {
   id: string;
   /** Brand name only. Never a URL — see `displayDomain`. */
@@ -35,6 +62,8 @@ export interface PortfolioProject {
   category: string;
   description: string;
   tags: string[];
+  /** What this build proves, primary first. Drives the Our Work filter and ordering. */
+  needs?: Need[];
   /** Live address. Left out until DCH confirms it; the tile then shows no link. */
   url?: string;
   /**
@@ -98,6 +127,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "A creative ecosystem built for feminine empowerment: five businesses sharing one identity, one codebase and one commerce spine.",
     tags: ["Multi-Brand", "Ecosystem Architecture", "Commerce"],
+    needs: ["brand", "commerce"],
     url: "https://vieraamber.com",
     displayDomain: "vieraamber.com",
     icon: Sparkles,
@@ -128,6 +158,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "A portfolio and consultation platform for a Nigerian interior design studio, turning a browsing visitor into a booked assessment.",
     tags: ["Portfolio", "Booking", "Design Studio"],
+    needs: ["booking", "brand"],
     url: "https://innerspace-innovations.lovable.app/",
     displayDomain: "Innerspace Innovations",
     icon: Globe,
@@ -146,6 +177,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "A digital front door for a congregation: an onboarding flow that welcomes first-time visitors before it asks anything of them.",
     tags: ["Community", "Onboarding", "Events"],
+    needs: ["community"],
     url: "https://www.thediscoverylagos.org/",
     displayDomain: "thediscoverylagos.org",
     icon: Church,
@@ -164,6 +196,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "Premium eye care and designer eyewear: AI try-on, a styling quiz and clinic booking wired into one purchase flow.",
     tags: ["E-commerce", "AI Try-On", "Healthcare"],
+    needs: ["commerce", "ai", "booking"],
     url: "https://www.mandheyewear.com/",
     displayDomain: "mandheyewear.com",
     icon: Stethoscope,
@@ -182,6 +215,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "The platform behind the 2004 M00VE Challenge: registration, leaderboards, event management and sponsor integration, built so many communities and cities can run as one.",
     tags: ["Web Platform", "Event Management", "Community"],
+    needs: ["registration", "community"],
     url: "https://www.thefitnessreligioncompany.com.ng/",
     displayDomain: "thefitnessreligioncompany.com.ng",
     icon: Dumbbell,
@@ -215,6 +249,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "The registration and sponsorship platform for a national civic summit on AI and digital innovation: five ways to register, five sponsor tiers and a full-day programme for a hybrid event in Lagos.",
     tags: ["Event Registration", "Sponsorship", "Civic Tech"],
+    needs: ["registration", "community"],
     url: "https://summit-connect-flow.vercel.app/",
     displayDomain: "YALI Network Nigeria Summit",
     icon: CalendarDays,
@@ -233,6 +268,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "The corporate website for a Lagos trading and consulting company working across healthcare, agriculture, mining and construction: one integrated story, four sector pages and a contact route for each sector.",
     tags: ["Corporate Website", "Multi-Sector", "B2B"],
+    needs: ["brand"],
     url: "https://redplanetglobal.net/",
     displayDomain: "redplanetglobal.net",
     icon: Building2,
@@ -245,38 +281,15 @@ export const portfolioProjects: PortfolioProject[] = [
     },
   },
   {
-    id: "ecopath",
-    title: "Ecopath",
-    category: "Sustainability",
-    description:
-      "A circular-economy platform that connects universities with cartridge remanufacturing: waste collection, impact tracking and token rewards in one system.",
-    tags: ["Sustainability", "Circular Economy", "Platform"],
-    url: "https://ecopath.lovable.app",
-    displayDomain: "Ecopath",
-    icon: Leaf,
-    image: ecopathImg,
-  },
-  {
-    id: "everything-household",
-    title: "Everything Household",
-    category: "E-commerce",
-    description:
-      "An online store for premium household essentials sourced from Turkey and across the globe, with a full catalogue, cart and checkout.",
-    tags: ["E-commerce", "Catalogue", "Online Store"],
-    url: "https://everythinghousehold.lovable.app",
-    displayDomain: "Everything Household",
-    icon: ShoppingBag,
-    image: everythingHouseholdImg,
-  },
-  {
     id: "digitech-strategist",
     title: "The DigiTech Strategist",
     category: "Personal Brand",
     description:
       "Founder Jeremiah Adeyemi's own consulting platform, with paths for professionals, business owners and educators.",
     tags: ["Personal Brand", "Consulting", "Strategy"],
-    url: "https://thedigitechstrategist.lovable.app",
-    displayDomain: "The DigiTech Strategist",
+    needs: ["brand"],
+    url: "https://thedigitechstrategist.com/",
+    displayDomain: "thedigitechstrategist.com",
     icon: Briefcase,
     image: digitechImg,
   },
@@ -287,6 +300,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "An AI-powered app that turns confusing lab reports into plain English and dietary plans grounded in Nigerian food.",
     tags: ["Health Tech", "AI", "Web App"],
+    needs: ["ai"],
     url: "https://getveridia.app/",
     displayDomain: "getveridia.app",
     icon: HeartPulse,
@@ -300,6 +314,7 @@ export const portfolioProjects: PortfolioProject[] = [
     description:
       "An eye clinic's home online: services, branches and appointment booking, with a direct line to its eyewear brand, M & H.",
     tags: ["Healthcare", "Eye Care", "Appointments"],
+    needs: ["booking"],
     displayDomain: "Soteria Eye Clinic",
     icon: Eye,
     image: screenshot("soteria"),
@@ -310,3 +325,36 @@ export const portfolioCategories = [
   "All",
   ...Array.from(new Set(portfolioProjects.map((p) => p.category))),
 ];
+
+const rank = (p: PortfolioProject) => (p.story ? 2 : 0) + (p.image ? 1 : 0);
+
+/**
+ * Order for a chosen need: builds where it is the primary need first, then
+ * those that only touch it, then stronger case studies, then list order.
+ * "All" keeps the curated list order, so the lead stays deliberate.
+ */
+export function forNeed(projects: PortfolioProject[], need: Need | "all"): PortfolioProject[] {
+  if (need === "all") return projects;
+  return projects
+    .map((p, i) => ({ p, i, at: p.needs?.indexOf(need) ?? -1 }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at || rank(b.p) - rank(a.p) || a.i - b.i)
+    .map((x) => x.p);
+}
+
+/**
+ * One flagship per need, in the order of NEEDS, then the strongest of the
+ * rest. The homepage strip uses this so its first screens show the range of
+ * what DCH builds, not the first eight things in the file.
+ */
+export function showcaseOrder(projects: PortfolioProject[], limit = 8): PortfolioProject[] {
+  const picked: PortfolioProject[] = [];
+  for (const n of NEEDS) {
+    const best = projects
+      .filter((p) => p.image && p.needs?.[0] === n.id && !picked.includes(p))
+      .sort((a, b) => rank(b) - rank(a))[0];
+    if (best) picked.push(best);
+  }
+  const rest = projects.filter((p) => p.image && !picked.includes(p)).sort((a, b) => rank(b) - rank(a));
+  return [...picked, ...rest].slice(0, limit);
+}

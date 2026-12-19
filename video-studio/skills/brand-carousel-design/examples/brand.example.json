@@ -1,0 +1,16 @@
+{
+  "name": "Jeremiah Adeyemi",
+  "title": "The DigiTech Strategist",
+  "handle": "@TheDigiTechStrategist",
+  "logo": "",
+  "mode": "dark",
+  "ground": "#210044",
+  "glow": "#5b1aa0",
+  "accent": "#FF9D03",
+  "accentInk": "#210044",
+  "ink": "#ffffff",
+  "muted": "rgba(255,255,255,.62)",
+  "line": "rgba(255,255,255,.18)",
+  "font": "Poppins",
+  "mono": "JetBrains Mono"
+}

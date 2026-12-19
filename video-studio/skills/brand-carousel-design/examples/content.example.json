@@ -1,0 +1,28 @@
+{
+  "brief": {
+    "reader": "A founder or professional with an idea and no repeatable way to get leads.",
+    "belief": "I just need a better idea or more motivation.",
+    "hookType": "bold statement",
+    "hookFormula": "Contrarian take",
+    "proof": "none claimed. The post teaches a method and shows no results.",
+    "nextStep": "Pick one lead source and comment LEADS for the audit."
+  },
+  "slides": [
+    {"type": "hook", "beat": "hook", "before": "Vision without", "selected": "infrastructure", "after": "is just inspiration", "tag": "Jeremiah",
+     "visual": {"type": "hero", "icon": "bulb", "orbit": ["calendar", "users", "mail", "chart"]}},
+    {"type": "statement", "beat": "myth", "before": "You do not have an idea problem.", "accent": "You have a system problem", "after": "."},
+    {"type": "value", "n": 1, "heading": "Inspiration feels like", "accent": "progress", "body": "It feels good in the moment. It rarely survives a busy week.",
+     "visual": {"type": "compare", "left": {"label": "Inspiration", "title": "A good feeling", "points": ["Feels great Monday", "Fades by Friday", "Nothing to repeat"]}, "right": {"label": "Infrastructure", "title": "A weekly habit", "points": ["Runs when tired", "Repeats weekly", "Anyone can follow"]}}},
+    {"type": "value", "n": 2, "heading": "The loop that", "accent": "runs weekly", "body": "Three small moves, repeated, beat one big burst.",
+     "visual": {"type": "flow", "items": [{"icon": "pen", "label": "Write", "sub": "one post"}, {"icon": "megaphone", "label": "Publish", "sub": "on a fixed day"}, {"icon": "mail", "label": "Follow up", "sub": "every reply"}]}},
+    {"type": "value", "n": 3, "heading": "Start with one", "accent": "lead source", "body": "Pick the one you can reach this week, not the one that sounds best.",
+     "visual": {"type": "grid", "hi": 0, "items": [{"icon": "users", "label": "Your network"}, {"icon": "heart", "label": "Referrals"}, {"icon": "mail", "label": "Email list"}, {"icon": "search", "label": "Search"}, {"icon": "calendar", "label": "Events"}, {"icon": "message", "label": "Community"}]}},
+    {"type": "value", "n": 4, "heading": "Run it for", "accent": "five days", "body": "Small, visible steps. Then look at what actually replied.",
+     "visual": {"type": "steps", "items": [{"title": "Pick the source", "text": "One only"}, {"title": "Write the post", "text": "One idea, one reader"}, {"title": "Publish and reply", "text": "Same time each day"}, {"title": "Review", "text": "What got a response?"}]}},
+    {"type": "statement", "beat": "turn", "before": "The palace did not make Joseph.", "accent": "The prison did", "after": "."},
+    {"type": "value", "n": 5, "heading": "Infrastructure is", "accent": "quiet work", "body": "Nobody applauds it. It is what holds the vision up.",
+     "visual": {"type": "hero", "icon": "layers", "orbit": ["clock", "check", "trend", "lock"]}},
+    {"type": "cards", "heading": "Your checklist", "items": [{"icon": "target", "label": "Step one", "value": "Choose one lead source"}, {"icon": "clock", "label": "Step two", "value": "Block one hour a week"}, {"icon": "search", "label": "Step three", "value": "Review what replied"}]},
+    {"type": "cta", "beat": "next-step", "question": "Which lead source will you audit first?", "button": "Comment LEADS", "photo": "", "visual": {"type": "hero", "icon": "target", "orbit": ["users", "mail", "search", "calendar"]}}
+  ]
+}

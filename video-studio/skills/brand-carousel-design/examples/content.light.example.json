@@ -1,0 +1,13 @@
+{
+  "brief": {"reader": "A small brand owner who posts often and is not noticed.", "belief": "Posting more will fix it.", "hookType": "bold statement", "hookFormula": "Myth bust", "proof": "none claimed. A method, no results.", "nextStep": "Reply with the one idea your next post should carry."},
+  "slides": [
+    {"type": "hook", "beat": "hook", "before": "Most brands post daily and", "selected": "still go unseen", "after": "here is why", "tag": "Amara", "visual": {"type": "hero", "icon": "megaphone", "orbit": ["message", "heart", "search", "users"]}},
+    {"type": "statement", "beat": "myth", "before": "You do not need to post more.", "accent": "You need to say something", "after": "."},
+    {"type": "value", "n": 1, "heading": "Volume is not a", "accent": "voice", "body": "Posting more does not help if every post says the same safe thing.", "visual": {"type": "compare", "left": {"label": "Posting more", "title": "Louder", "points": ["Same safe message", "Easy to scroll past", "Nothing to remember"]}, "right": {"label": "Saying more", "title": "Clearer", "points": ["One real opinion", "Speaks to one reader", "Easy to repeat"]}}},
+    {"type": "statement", "beat": "turn", "before": "People follow a point of view,", "accent": "not a schedule", "after": "."},
+    {"type": "value", "n": 2, "heading": "Three checks", "accent": "before you post", "body": "If a post fails one, rewrite it before it goes out.", "visual": {"type": "flow", "items": [{"icon": "target", "label": "Clear", "sub": "one idea"}, {"icon": "check", "label": "True", "sub": "you can show it"}, {"icon": "bolt", "label": "Useful", "sub": "act today"}]}},
+    {"type": "value", "n": 3, "heading": "Find your", "accent": "one idea", "body": "Start from what customers keep asking you.", "visual": {"type": "grid", "hi": 1, "items": [{"icon": "message", "label": "Questions you hear"}, {"icon": "heart", "label": "What they love"}, {"icon": "lock", "label": "What worries them"}, {"icon": "bulb", "label": "What you know"}]}},
+    {"type": "cards", "heading": "This week", "items": [{"icon": "pen", "label": "Monday", "value": "Write down the one idea"}, {"icon": "calendar", "label": "Wednesday", "value": "Post it plainly"}, {"icon": "search", "label": "Friday", "value": "Read the replies"}]},
+    {"type": "cta", "beat": "next-step", "question": "What is the one idea your next post should carry?", "button": "Reply with it", "photo": "", "visual": {"type": "hero", "icon": "bulb", "orbit": ["pen", "message", "heart", "users"]}}
+  ]
+}

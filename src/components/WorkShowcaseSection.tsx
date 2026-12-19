@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { portfolioProjects } from "@/data/portfolio";
+import { portfolioProjects, showcaseOrder, needLabel } from "@/data/portfolio";
+import PagePreview from "@/components/PagePreview";
 
 /**
  * Scroll-driven horizontal gallery.
@@ -21,69 +22,11 @@ import { portfolioProjects } from "@/data/portfolio";
  * adding a project lengthens the section instead of speeding the track up.
  */
 
-// Screenshots first — a card with a real capture is doing the actual work of
-// this section, so the ones without an asset yet fall to the back rather than
-// interrupting the run of images.
-const SHOWCASE = [...portfolioProjects]
-  .sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
-  .slice(0, 8);
+// One flagship per need, then the strongest of the rest (see showcaseOrder),
+// so the first screens show the range of what we build rather than the first
+// eight entries in a file. Each card opens its case on Our Work.
+const SHOWCASE = showcaseOrder(portfolioProjects, 8);
 
-
-/**
- * A card frame showing the top of a full-page capture, which scrolls the whole
- * site past on hover — the work demonstrating itself instead of sitting still.
- *
- * The travel distance is measured from the loaded image rather than expressed
- * as a percentage, because the captures are not a uniform height: most are
- * 900x2000, but a short site like Ecopath is 900x1419. One hardcoded
- * percentage would overshoot the short ones into empty space and stop short
- * on the tall ones.
- *
- * Only `transform` is animated, so the scroll runs on the compositor. The
- * duration scales with distance to keep the reading speed constant — a tall
- * site takes longer to travel than a short one instead of whipping past at
- * the same rate.
- */
-const PagePreview = ({ src, title }: { src: string; title: string }) => {
-  const imgRef = useRef<HTMLImageElement>(null);
-  const [travel, setTravel] = useState(0);
-
-  const measure = () => {
-    const img = imgRef.current;
-    if (!img || !img.naturalWidth) return;
-    const frame = img.parentElement;
-    if (!frame) return;
-    const rendered = (img.naturalHeight / img.naturalWidth) * frame.clientWidth;
-    setTravel(Math.max(0, Math.round(rendered - frame.clientHeight)));
-  };
-
-  useEffect(() => {
-    if (imgRef.current?.complete) measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ~420px of page per second reads as a deliberate scroll rather than a
-  // slideshow, floored so a short capture still gets a perceptible move.
-  const durationMs = Math.max(1800, Math.round((travel / 420) * 1000));
-
-  return (
-    <img
-      ref={imgRef}
-      src={src}
-      alt={`${title} — full page`}
-      loading="lazy"
-      decoding="async"
-      onLoad={measure}
-      style={{
-        transitionDuration: `${durationMs}ms`,
-        ["--travel" as string]: `-${travel}px`,
-      }}
-      className="absolute inset-x-0 top-0 w-full ease-linear [transition-property:transform] group-hover:[transform:translateY(var(--travel))] motion-reduce:!transition-none motion-reduce:group-hover:[transform:none]"
-    />
-  );
-};
 
 const WorkShowcaseSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -167,10 +110,10 @@ const WorkShowcaseSection = () => {
               id="work-showcase-heading"
               className="font-display-refined mb-2 text-2xl leading-tight text-foreground md:text-3xl"
             >
-              Things we shipped, running in production.
+              Pick the problem. See what we built.
             </h2>
             <p className="text-sm text-muted-foreground">
-              Every tile is a live site. Hover one to read it.
+              Each tile opens the full case: the problem, what we built, what exists now.
             </p>
           </div>
         </div>
@@ -196,10 +139,8 @@ const WorkShowcaseSection = () => {
             // change — the track re-measures itself.
             return (
               <li key={project.id} className="w-[300px] shrink-0 sm:w-[380px] lg:w-[440px]">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={`/our-work#${project.id}`}
                   className="group block border border-border/40 bg-card/30 backdrop-blur-sm transition-colors motion-snap hover:border-primary/40"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted/20">
@@ -219,12 +160,14 @@ const WorkShowcaseSection = () => {
                   </div>
 
                   <div className="border-t border-border/30 p-5">
-                    <p className="label-mono mb-2">{project.category}</p>
+                    <p className="label-mono mb-2">
+                      {project.needs?.[0] ? needLabel(project.needs[0]) : project.category}
+                    </p>
                     <h3 className="text-base font-semibold leading-snug text-foreground transition-colors motion-snap group-hover:text-primary">
-                      {project.title.split("—")[0].trim()}
+                      {project.title}
                     </h3>
                   </div>
-                </a>
+                </Link>
               </li>
             );
           })}

@@ -1,4 +1,4 @@
-import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Leaf, ShoppingBag, Briefcase, HeartPulse, Eye, CalendarDays } from "lucide-react";
+import { Globe, Sparkles, Stethoscope, Church, Dumbbell, Leaf, ShoppingBag, Briefcase, HeartPulse, Eye, CalendarDays, Building2 } from "lucide-react";
 
 import vieraAmberImg from "@/assets/portfolio/viera-amber.webp";
 import innerspaceImg from "@/assets/portfolio/innerspace-interior-design.webp";
@@ -224,6 +224,24 @@ export const portfolioProjects: PortfolioProject[] = [
         "One national summit, five kinds of attendee and sponsors to win, with free places for verified delegates and a ticket for everyone else.",
       built: ["Five-path registration", "Sponsor tiers and inquiry", "Full-day programme"],
       outcome: "Five registration paths, five sponsor tiers and 22 sessions across four sector tracks, on one platform.",
+    },
+  },
+  {
+    id: "red-planet-global",
+    title: "Red Planet Global Concepts",
+    category: "Trade & Industry",
+    description:
+      "The corporate website for a Lagos trading and consulting company working across healthcare, agriculture, mining and construction: one integrated story, four sector pages and a contact route for each sector.",
+    tags: ["Corporate Website", "Multi-Sector", "B2B"],
+    url: "https://redplanetglobal.net/",
+    displayDomain: "redplanetglobal.net",
+    icon: Building2,
+    image: screenshot("red-planet-global"),
+    story: {
+      problem:
+        "Four industries under one company: each buyer has to find their own sector quickly, without the company looking scattered.",
+      built: ["Four sector pages", "Three-capability model", "Sector-routed contact"],
+      outcome: "Four sector pages, three shared capabilities and five contact routes, on one site.",
     },
   },
   {

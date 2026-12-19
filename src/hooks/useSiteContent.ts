@@ -10,7 +10,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
-import { portfolioProjects, screenshot, type PortfolioProject } from "@/data/portfolio";
+import { portfolioProjects, screenshot, RETIRED_PROJECT_IDS, type PortfolioProject } from "@/data/portfolio";
 import { LEADERS, type Leader } from "@/data/leaders";
 import { getProgramBySegment, type Program } from "@/data/programDefinitions";
 import { DEFAULT_SETTINGS, mergeList, mergeProgram, type SiteContent } from "@/data/siteContent";
@@ -45,7 +45,7 @@ export function usePortfolio(): PortfolioProject[] {
         image: e.imageUrl || base?.image || screenshot(e.id),
         imagePosition: e.imagePosition ?? base?.imagePosition,
         story: e.story && e.story.problem ? e.story : undefined,
-      })),
+      })).filter((p) => !RETIRED_PROJECT_IDS.has(p.id)),
     [portfolio],
   );
 }

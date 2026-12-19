@@ -22,7 +22,7 @@ export const LEADERS: Leader[] = [
     line: "Founded DCH on one idea: real growth needs the vision of a creative and the precision of an engineer. He leads strategy, brand, platforms and AI, and his work runs through the portfolio, from optical retail and health tech to events and sustainability.",
     quote: "",
     image: jerryImage,
-    link: { label: "Connect with Jeremiah", href: "https://thedigitechstrategist.lovable.app" },
+    link: { label: "Connect with Jeremiah", href: "https://thedigitechstrategist.com/" },
   },
   {
     id: "gideon-olawuyi",

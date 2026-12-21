@@ -38,7 +38,7 @@ Known trap: Chatterbox needs `setuptools<81` (for `pkg_resources`), or generatio
 
 5. **Generate and check.** Write `spec.json` (format at the top of `scripts/clone_lines.py`) and run `~/.voice-clone/bin/python scripts/clone_lines.py spec.json`. For each line it tries several seeds, checks the words with a speech recogniser, checks the watermark, and keeps the best. Read the warnings.
 6. **Listen.** The checker catches wrong words, not wrong feeling. Play each line next to the person's real voice. Fix by rewording, a different seed, a different sample, or by asking them to record it.
-7. **Assemble.** Write `plan.json` (format at the top of `scripts/assemble.py`) with `real`, `clone` and `room` segments and the gap before each. Run `python scripts/assemble.py plan.json`. It normalises loudness (about -16 LUFS), fades every join, writes the voice-over and a cue sheet, and warns if it is over your time limit.
+7. **Assemble.** Write `plan.json` (format at the top of `scripts/assemble.py`) with `real`, `clone` and `room` segments and the gap before each. Run `python scripts/assemble.py plan.json`. It normalises loudness (about -16 LUFS), fades every join, writes the voice-over and a cue sheet, and warns if it is over your time limit. Turn on the smoothing options (`room`, `room_tone`, `tail_real`, `bus`, all described at the top of `assemble.py`): without them every pause is digital silence and each line pops in and out of nothing, which is what makes real and cloned lines sound stitched. Use even gaps (about 0.8 s between beats, 0.4 s inside one). When you re-transcribe the finished file to check the words, stop right after the last word: the room-sound tail after it can make the recogniser garble the final words, even when the audio is fine.
 8. **Send** the full voice-over, not just the clones, together with a readable script that marks each line real or cloned.
 
 ## Problems met, and the fix
@@ -48,6 +48,8 @@ Known trap: Chatterbox needs `setuptools<81` (for `pkg_resources`), or generatio
 - A first word that the checker reports missing but you can hear: the checker needs a short lead-in; `clone_lines.py` adds one.
 - Real clips that start with "And that's why" or "So": they point at an argument the film no longer makes. Start on the first real word.
 - A clone that reads lists slowly: split the list, or raise `ex` a little.
+- A real clip ends with a stray syllable: a tail that runs into the next word of the source. Give that clip its own shorter `tail`.
+- A 2:1 compressor on the voice-over made a soft last word unrecognisable; keep the chain to EQ and a limiter and compress on the final mix.
 - Do not use a clone for anything the person has not said or approved (results, numbers, client names).
 
 ## Files

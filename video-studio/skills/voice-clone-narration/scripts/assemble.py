@@ -4,43 +4,94 @@
 usage: python assemble.py plan.json
 {
   "out": "vo.wav", "max_seconds": 120, "end_hold": 4.0, "target_lufs": -16,
+  "room": {"rt60": 0.22, "wet": 0.16, "wet_real": 0.05},
+  "room_tone": {"src": "original.wav", "start": 0.1, "end": 1.2, "level_dbfs": -58},
+  "tail_real": 0.12, "bus": true,
   "segments": [
     {"beat": "1 Credibility", "mood": "confident", "kind": "clone", "label": "C1", "src": "lines/C1.wav", "gap": 2.8},
-    {"beat": "3 What we are", "mood": "assured", "kind": "real", "label": "...", "src": "real.wav", "start": 64.4, "end": 69.3, "gap": 0.9},
+    {"beat": "3 What we are", "mood": "assured", "kind": "real", "label": "...", "src": "real.wav", "start": 64.4, "end": 69.3, "gap": 0.8},
     {"beat": "6", "kind": "room", "label": "chant", "src": "room.wav", "start": 12.4, "end": 14.05, "gap": 0.35, "lufs": -20}
   ]
 }
-gap = silence BEFORE the segment, in seconds. Cut real clips on the first real word, never on a connector
-("And that's why", "So") that points back at something the film no longer says.
+gap = silence BEFORE the segment, in seconds. Use an even rhythm: about 0.8 s between beats, 0.4 s inside a beat.
+Cut real clips on the first real word, never on a connector ("And that's why", "So") that points back at
+something the film no longer says.
+
+Smoothing (what makes mixed real and cloned lines sound like one take; all optional, off by default):
+  "room"      the same small room on every segment, so clones do not sound drier than real clips. Real clips already hold
+              their own room, so give them far less ("wet_real") than the dry clones ("wet")
+  "room_tone" a quiet stretch of the person's own (uncleaned) room, turned into steady noise under the whole
+              voice-over, so pauses are never digital silence (the pop-in, pop-out you hear without it)
+  "tail_real" let real clips decay naturally instead of cutting on the last word. A segment can set its own
+              "tail": keep start/end plus the tail clear of the NEXT word in the source, or a stray syllable leaks in
+  "bus"       true = gentle glue (low cut, small mud cut, presence lift, limiter); or a string of
+              ffmpeg filters ending in a comma to use your own
+
 Writes out (wav), a cue sheet (out.cues.json) and prints the time, kind, mood and label of every segment.
+ALWAYS re-transcribe the finished file: processing can damage a soft word ending.
 """
 import sys, json, subprocess, numpy as np
 SR = 48000
+# No compressor by default: tested on a real film, a 2:1 compressor made the soft last word of the final line
+# unrecognisable. Compress later, on the finished mix with the music, if at all.
+BUS = ("highpass=f=70,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g=1.5,"
+       "alimiter=limit=0.9:level=0,")
 
-def load(path, start=None, end=None, lufs=-18, af=None):
+def load(path, start=None, end=None, lufs=-18, af=None, tail=0.0):
+    if tail and end is not None: end = end + tail
     cmd = ["ffmpeg", "-v", "error"] + (["-ss", str(start), "-to", str(end)] if start is not None else []) + ["-i", path]
     flt = ",".join(x for x in [af, f"loudnorm=I={lufs}:TP=-2:LRA=9"] if x)
     cmd += ["-af", flt, "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"]
     a = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
-    n = int(0.02 * SR); r = np.linspace(0, 1, n, dtype=np.float32); a[:n] *= r; a[-n:] *= r[::-1]  # 20 ms fades: no clicks
+    n = int(0.02 * SR); a[:n] *= np.linspace(0, 1, n, dtype=np.float32)
+    m = int(max(0.02, tail * 0.9) * SR); a[-m:] *= np.linspace(1, 0, m, dtype=np.float32)  # no clicks; natural decay on real clips
     return a
+
+def room_ir(rt60, seed=3):
+    rng = np.random.default_rng(seed); n = int(rt60 * 1.6 * SR); t = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-6.91 * t / rt60); ir[0] = 0
+    ir -= np.convolve(ir, np.ones(40) / 40, mode="same")  # take out the low mud
+    return (ir / np.sqrt((ir ** 2).sum())).astype(np.float32)
+
+def add_room(a, ir, wet):
+    pad = np.concatenate([a, np.zeros(len(ir), np.float32)]); n = len(pad) + len(ir)
+    wetsig = np.fft.irfft(np.fft.rfft(pad, n) * np.fft.rfft(ir, n), n)[:len(pad)].astype(np.float32)
+    return pad + wet * wetsig
+
+def room_tone(src, start, end, total, level_dbfs):
+    """Steady noise with the spectrum of a quiet stretch of the person's real room."""
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-to", str(end), "-i", src, "-ar", str(SR),
+                                      "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+    spec = np.abs(np.fft.rfft(x * np.hanning(len(x)), 8192))
+    spec = np.convolve(spec, np.ones(9) / 9, mode="same"); spec[:60] *= np.linspace(0, 1, 60)  # no rumble
+    rng = np.random.default_rng(5); n = int(total * SR) + 8192
+    noise = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * np.interp(np.fft.rfftfreq(n, 1 / SR), np.fft.rfftfreq(8192, 1 / SR), spec), n)[:int(total * SR) + 1]
+    return (noise / (np.sqrt((noise ** 2).mean()) + 1e-12) * 10 ** (level_dbfs / 20)).astype(np.float32)
 
 def main(plan_path):
     P = json.load(open(plan_path)); t = 0.0; parts = []; cues = []
+    ir = room_ir(P["room"]["rt60"]) if P.get("room") else None
     for s in P["segments"]:
         t += s.get("gap", 0.5)
-        room = s["kind"] == "room"
-        a = load(s["src"], s.get("start"), s.get("end"), s.get("lufs", -20 if room else -18),
-                 "highpass=f=90,lowpass=f=11000,dynaudnorm=f=150:g=11:p=0.9:m=6" if room else None)
+        is_room = s["kind"] == "room"
+        a = load(s["src"], s.get("start"), s.get("end"), s.get("lufs", -20 if is_room else -18),
+                 "highpass=f=90,lowpass=f=11000,dynaudnorm=f=150:g=11:p=0.9:m=6" if is_room else None,
+                 tail=s.get("tail", P.get("tail_real", 0.0)) if s["kind"] == "real" else 0.0)
+        if ir is not None and not is_room:
+            a = add_room(a, ir, P["room"].get("wet_real", P["room"]["wet"]) if s["kind"] == "real" else P["room"]["wet"])
         parts.append((t, a)); d = len(a) / SR
         cues.append(dict(beat=s.get("beat", ""), mood=s.get("mood", ""), kind=s["kind"], label=s["label"], start=round(t, 2), end=round(t + d, 2)))
         t += d
     total = t + P.get("end_hold", 3.0)
     out = np.zeros(int(total * SR) + 1, np.float32)
-    for st, a in parts: out[int(st * SR):int(st * SR) + len(a)] += a
+    for st, a in parts:
+        i = int(st * SR); a = a[:max(0, len(out) - i)]; out[i:i + len(a)] += a
+    if P.get("room_tone"):
+        rt = P["room_tone"]; out += room_tone(rt["src"], rt["start"], rt["end"], total, rt.get("level_dbfs", -58))[:len(out)]
+    bus = P["bus"] if isinstance(P.get("bus"), str) else (BUS if P.get("bus") else "")
     raw = P["out"] + ".f32"; out.astype("<f4").tofile(raw)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-af",
-                    f"loudnorm=I={P.get('target_lufs', -16)}:TP=-1.5:LRA=11", "-ar", str(SR), P["out"]], check=True)
+                    bus + f"loudnorm=I={P.get('target_lufs', -16)}:TP=-1.5:LRA=11", "-ar", str(SR), P["out"]], check=True)
     json.dump(dict(total=round(total, 2), cues=cues), open(P["out"] + ".cues.json", "w"), indent=1)
     for c in cues: print(f"{c['start']:7.2f}-{c['end']:7.2f}  {c['beat']:<16} {c['kind']:<5} {c['mood']:<16} {c['label']}")
     print("TOTAL", round(total, 2), "s")

@@ -11,7 +11,8 @@ spec.json
   "min_match": 0.92,             # stop trying seeds once the words match this well
   "lines": [
     {"name": "C1", "text": "One sentence.", "ex": 0.7, "cfg": 0.3, "seeds": [7, 8, 9]},
-    {"name": "C5", "parts": ["First phrase.", "Second phrase."], "gap": 0.3, "ex": 0.8, "cfg": 0.3}
+    {"name": "C5", "parts": ["First phrase.", "Second phrase."], "gap": 0.3, "ex": 0.8, "cfg": 0.3},
+    {"name": "C6", "text": "From Kitchener to Laygus.", "expect": "From Kitchener to Lagos."}   # respell a name to force a pronunciation; "expect" is what the check should hear
   ]
 }
 Writes out/NAME.wav (trimmed, sped up) and out/report.json (seed, score, what the speech check heard).
@@ -51,7 +52,7 @@ def main(spec_path):
     asr = WhisperModel("small.en", device="cpu", compute_type="int8")
     wm = perth.PerthImplicitWatermarker(); report = {}
     for L in spec["lines"]:
-        parts = L.get("parts") or [L["text"]]; expected = " ".join(parts); best = None
+        parts = L.get("parts") or [L["text"]]; expected = L.get("expect") or " ".join(parts); best = None   # "expect" = the correct spelling when "text" is a phonetic respelling
         for seed in L.get("seeds", [7, 8, 9]):
             segs = []
             for i, t in enumerate(parts):

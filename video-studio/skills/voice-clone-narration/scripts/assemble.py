@@ -68,6 +68,17 @@ def room_tone(src, start, end, total, level_dbfs):
     noise = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * np.interp(np.fft.rfftfreq(n, 1 / SR), np.fft.rfftfreq(8192, 1 / SR), spec), n)[:int(total * SR) + 1]
     return (noise / (np.sqrt((noise ** 2).mean()) + 1e-12) * 10 ** (level_dbfs / 20)).astype(np.float32)
 
+def normalize_linear(raw, out, pre, target, tp=-1.5, lra=11):
+    """Two-pass loudness with ONE fixed gain. A one-pass loudnorm sees a near-silent opening (room sound only),
+    boosts the gain hugely, then pulls it down when the voice arrives: an audible whoosh of noise at the start."""
+    import re
+    base = ["ffmpeg", "-hide_banner", "-v", "info", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-af"]
+    p1 = subprocess.run(base + [pre + f"loudnorm=I={target}:TP={tp}:LRA={lra}:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1, re.S).group(0))
+    ln = (f"loudnorm=I={target}:TP={tp}:LRA={lra}:measured_I={m['input_i']}:measured_LRA={m['input_lra']}:"
+          f"measured_TP={m['input_tp']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run(base + [pre + ln, "-ar", str(SR), out, "-y"], check=True, capture_output=True)
+
 def main(plan_path):
     P = json.load(open(plan_path)); t = 0.0; parts = []; cues = []
     ir = room_ir(P["room"]["rt60"]) if P.get("room") else None
@@ -90,8 +101,7 @@ def main(plan_path):
         rt = P["room_tone"]; out += room_tone(rt["src"], rt["start"], rt["end"], total, rt.get("level_dbfs", -58))[:len(out)]
     bus = P["bus"] if isinstance(P.get("bus"), str) else (BUS if P.get("bus") else "")
     raw = P["out"] + ".f32"; out.astype("<f4").tofile(raw)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-af",
-                    bus + f"loudnorm=I={P.get('target_lufs', -16)}:TP=-1.5:LRA=11", "-ar", str(SR), P["out"]], check=True)
+    normalize_linear(raw, P["out"], bus, P.get("target_lufs", -16))
     json.dump(dict(total=round(total, 2), cues=cues), open(P["out"] + ".cues.json", "w"), indent=1)
     for c in cues: print(f"{c['start']:7.2f}-{c['end']:7.2f}  {c['beat']:<16} {c['kind']:<5} {c['mood']:<16} {c['label']}")
     print("TOTAL", round(total, 2), "s")

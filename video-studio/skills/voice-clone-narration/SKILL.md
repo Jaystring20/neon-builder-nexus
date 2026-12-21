@@ -12,7 +12,7 @@ Turns a few seconds of a person's real voice into new lines, checks each one, an
 1. **Consent first.** Clone only a person who has agreed, and get that in writing (a message is enough). Ask what they agree to: which films, which kinds of lines.
 2. **They approve every new line before release.** The words are theirs. Show the script, get a tick per line.
 3. **Never use a clone to put words in someone's mouth they would not say** (claims, endorsements, results, anything they have not confirmed).
-4. **Keep the watermark.** Chatterbox marks every line with an inaudible Perth watermark. Do not strip it. Check it with `scripts/check_watermark.py` (1.0 = marked).
+4. **Keep the watermark.** Chatterbox marks every line with an inaudible Perth watermark. Do not strip it. Check it with `scripts/check_watermark.py` · `scripts/check_vowel.py` · `scripts/norm2pass.py` (1.0 = marked).
 5. **Say which lines are cloned.** Keep a separate unmixed copy of every cloned line and the cue sheet. Music in the final mix can weaken the mark, so the unmixed copy is the record.
 6. **Prefer the real voice.** Use their own recording wherever they said it. Treat clones as a scratch track until the person can record the final lines themselves, and offer that.
 
@@ -52,6 +52,14 @@ Known trap: Chatterbox needs `setuptools<81` (for `pkg_resources`), or generatio
 - A 2:1 compressor on the voice-over made a soft last word unrecognisable; keep the chain to EQ and a limiter and compress on the final mix.
 - Do not use a clone for anything the person has not said or approved (results, numbers, client names).
 
+## Pronouncing a name the person says differently
+
+The model reads spelling, not accents. If a name comes out wrong, respell it and say what the checker should still hear: use `"text": "From Kitchener to Laygus."` with `"expect": "From Kitchener to Lagos."`. Try two or three respellings with the same seed and compare. A speech recogniser cannot tell you how a word was said (it hears "Lagos" for every version), so measure the vowel: `scripts/check_vowel.py file.wav` prints the first two formants of the word after "to". An "ay" vowel (as in LAY-gus) has F1 near 450 Hz and F2 rising to about 2,000 Hz; an "ah" vowel (LAH-gos) has F1 near 720 Hz and F2 near 1,350 Hz. Then let the person pick by ear. Respellings that look right can read wrong: "Leigus" came out as "Ligas".
+
+## Loudness: never use one-pass loudnorm on a voice-over with a quiet opening
+
+A one-pass `loudnorm` sees a near-silent opening, boosts the gain hugely, then pulls it down when speech starts: an audible whoosh of noise at the start (35 dB louder than the pauses). `assemble.py` now uses a fixed-gain two-pass; use `scripts/norm2pass.py` for any finished mix.
+
 ## Files
 
-`scripts/setup.sh` · `scripts/make_reference.sh` · `scripts/clone_lines.py` · `scripts/assemble.py` · `scripts/check_watermark.py`
+`scripts/setup.sh` · `scripts/make_reference.sh` · `scripts/clone_lines.py` · `scripts/assemble.py` · `scripts/check_watermark.py` · `scripts/check_vowel.py` · `scripts/norm2pass.py`

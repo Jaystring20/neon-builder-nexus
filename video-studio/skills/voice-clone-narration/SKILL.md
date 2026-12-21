@@ -52,6 +52,10 @@ Known trap: Chatterbox needs `setuptools<81` (for `pkg_resources`), or generatio
 - A 2:1 compressor on the voice-over made a soft last word unrecognisable; keep the chain to EQ and a limiter and compress on the final mix.
 - Do not use a clone for anything the person has not said or approved (results, numbers, client names).
 
+## Fitting a length limit
+
+Cut time in this order, and listen after each step: (1) shorten the lead-in and end card (about 2 s and 3 s), (2) even gaps (0.45 s between beats, 0.2 s inside one), (3) speed up only the slow lines (measure words per second; the target here was 2.5 to 2.7; clones up to about 1.18x on top of the base 1.06x, real voices up to about 1.08x; pitch is kept), (4) shorten long pauses inside a real clip by cutting on the person's word times (`pieces` and `piece_gap` in the plan; level-based pause removal fails because breaths and room noise sit in the gaps), (5) only then cut content. Re-fit the music after every length change. Re-check every word after speeding up.
+
 ## Pronouncing a name the person says differently
 
 The model reads spelling, not accents. If a name comes out wrong, respell it and say what the checker should still hear: use `"text": "From Kitchener to Laygus."` with `"expect": "From Kitchener to Lagos."`. Try two or three respellings with the same seed and compare. A speech recogniser cannot tell you how a word was said (it hears "Lagos" for every version), so measure the vowel: `scripts/check_vowel.py file.wav` prints the first two formants of the word after "to". An "ay" vowel (as in LAY-gus) has F1 near 450 Hz and F2 rising to about 2,000 Hz; an "ah" vowel (LAH-gos) has F1 near 720 Hz and F2 near 1,350 Hz. Then let the person pick by ear. Respellings that look right can read wrong: "Leigus" came out as "Ligas".

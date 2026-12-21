@@ -6,7 +6,7 @@ usage: python assemble.py plan.json
   "out": "vo.wav", "max_seconds": 120, "end_hold": 4.0, "target_lufs": -16,
   "room": {"rt60": 0.22, "wet": 0.16, "wet_real": 0.05},
   "room_tone": {"src": "original.wav", "start": 0.1, "end": 1.2, "level_dbfs": -58},
-  "tail_real": 0.12, "bus": true,
+  "tail_real": 0.12, "bus": true,   # per segment: "speed": 1.12, "tighten": 0.3 (see segment_filters)
   "segments": [
     {"beat": "1 Credibility", "mood": "confident", "kind": "clone", "label": "C1", "src": "lines/C1.wav", "gap": 2.8},
     {"beat": "3 What we are", "mood": "assured", "kind": "real", "label": "...", "src": "real.wav", "start": 64.4, "end": 69.3, "gap": 0.8},
@@ -37,15 +37,35 @@ SR = 48000
 BUS = ("highpass=f=70,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g=1.5,"
        "alimiter=limit=0.9:level=0,")
 
-def load(path, start=None, end=None, lufs=-18, af=None, tail=0.0):
+def load(path, start=None, end=None, lufs=-18, af=None, tail=0.0, pre=None):
     if tail and end is not None: end = end + tail
     cmd = ["ffmpeg", "-v", "error"] + (["-ss", str(start), "-to", str(end)] if start is not None else []) + ["-i", path]
-    flt = ",".join(x for x in [af, f"loudnorm=I={lufs}:TP=-2:LRA=9"] if x)
+    flt = ",".join(x for x in [pre, af, f"loudnorm=I={lufs}:TP=-2:LRA=9"] if x)
     cmd += ["-af", flt, "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"]
     a = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
     n = int(0.02 * SR); a[:n] *= np.linspace(0, 1, n, dtype=np.float32)
     m = int(max(0.02, tail * 0.9) * SR); a[-m:] *= np.linspace(1, 0, m, dtype=np.float32)  # no clicks; natural decay on real clips
     return a
+
+def segment_filters(s):
+    """"tighten": 0.3  caps every pause inside the clip at 0.3 s (a list read with long gaps becomes a quick list). "tighten_db": -34
+    is the level below which counts as a pause; measure the pauses first, breaths and room noise in a cleaned recording sit around -40 to -50 dB RMS.
+    "speed": 1.12  speeds the line up with pitch kept. Keep real voices under ~1.1 and clones under ~1.18, then listen."""
+    f = []
+    if s.get("tighten"):
+        f.append(f"silenceremove=stop_periods=-1:stop_duration={s['tighten'] + 0.15}:stop_threshold={s.get('tighten_db', -34)}dB:stop_silence={s['tighten']}")
+    if s.get("speed"): f.append(f"atempo={s['speed']}")
+    return ",".join(f) or None
+
+def join_pieces(s, a_full):
+    """s["pieces"] = [[start, end], ...] in source seconds inside the segment's [start, end]; joined with "piece_gap" s of silence."""
+    base = s["start"]; out = []; fade = int(0.015 * SR); gap = np.zeros(int(s.get("piece_gap", 0.25) * SR), np.float32)
+    for i, (a0, a1) in enumerate(s["pieces"]):
+        c = a_full[int((a0 - base) * SR):int((a1 - base) * SR)].copy()
+        c[:fade] *= np.linspace(0, 1, fade, dtype=np.float32); c[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+        out.append(c)
+        if i < len(s["pieces"]) - 1: out.append(gap)
+    return np.concatenate(out)
 
 def room_ir(rt60, seed=3):
     rng = np.random.default_rng(seed); n = int(rt60 * 1.6 * SR); t = np.arange(n) / SR
@@ -87,7 +107,12 @@ def main(plan_path):
         is_room = s["kind"] == "room"
         a = load(s["src"], s.get("start"), s.get("end"), s.get("lufs", -20 if is_room else -18),
                  "highpass=f=90,lowpass=f=11000,dynaudnorm=f=150:g=11:p=0.9:m=6" if is_room else None,
-                 tail=s.get("tail", P.get("tail_real", 0.0)) if s["kind"] == "real" else 0.0)
+                 tail=s.get("tail", P.get("tail_real", 0.0)) if s["kind"] == "real" else 0.0,
+                 pre=segment_filters(s))
+        if s.get("pieces"):
+            # a real clip with long pauses inside it (a list read slowly): keep the words, shorten the pauses.
+            # Cut by the person's own word times (level-based pause detection fails: breaths and room noise sit in the gaps).
+            a = join_pieces(s, a_full=a)
         if ir is not None and not is_room:
             a = add_room(a, ir, P["room"].get("wet_real", P["room"]["wet"]) if s["kind"] == "real" else P["room"]["wet"])
         parts.append((t, a)); d = len(a) / SR

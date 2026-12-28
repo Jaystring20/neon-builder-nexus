@@ -53,7 +53,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 # Resend (sign up at resend.com)
-VITE_RESEND_API_KEY=re_your_api_key
+RESEND_API_KEY=re_your_api_key
 
 # Application
 VITE_APP_URL=http://localhost:5173
@@ -97,7 +97,7 @@ This creates four tables:
 
 1. Sign up at [resend.com](https://resend.com)
 2. Go to API Keys section
-3. Copy your API key to `.env.local` as `VITE_RESEND_API_KEY`
+3. Copy your API key to `.env.local` as `RESEND_API_KEY` (server only, never with a `VITE_` prefix)
 
 #### Verify Domain (Optional but Recommended)
 

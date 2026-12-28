@@ -585,7 +585,7 @@ export function generateEmail3(
 
 export async function sendEmailViaResend(payload: EmailPayload): Promise<boolean> {
   try {
-    const apiKey = process.env.RESEND_API_KEY || import.meta.env.VITE_RESEND_API_KEY;
+    const apiKey = process.env.RESEND_API_KEY;
 
     if (!apiKey) {
       console.error("Resend API key not configured. Set RESEND_API_KEY in .env");

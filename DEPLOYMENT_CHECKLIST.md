@@ -234,7 +234,6 @@ RESEND_REPLY_TO          - Reply-to email
 ### Optional (nice to have)
 
 ```
-VITE_RESEND_API_KEY      - Browser fallback (not recommended)
 VITE_APP_URL             - Used in emails for links
 VITE_CALENDLY_CONSULTATION - Calendly link for CTAs
 VITE_PROGRAM_APPLICATION_URL - Program application link

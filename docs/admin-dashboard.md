@@ -1,7 +1,7 @@
 # Admin dashboard (Phase 1)
 
 The team's control room at **/admin**: leads, Growth Diagnostic results, call
-dates, notes and team access. No code or Claude needed to run it.
+dates, notes and team access. No code needed to run it.
 
 ## Turning it on (once)
 

@@ -366,7 +366,7 @@ export async function sendEmailViaResend(payload: EmailPayload): Promise<boolean
   try {
     // Use server-side API key (RESEND_API_KEY from .env)
     // This function is called from server-side API routes only
-    const apiKey = process.env.RESEND_API_KEY || import.meta.env.VITE_RESEND_API_KEY;
+    const apiKey = process.env.RESEND_API_KEY;
 
     if (!apiKey) {
       console.error("Resend API key not configured. Set RESEND_API_KEY in .env");

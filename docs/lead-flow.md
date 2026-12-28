@@ -130,5 +130,5 @@ things now keep `oxewatijudnaxyuddpop` busy and tell DCH if anything breaks:
    That alone keeps the project awake and warns DCH within minutes of an outage.
 
 Vercel's `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` must point at
-`oxewatijudnaxyuddpop`. (The old Lovable project `eaysunmlapqgnnrvctme` still
+`oxewatijudnaxyuddpop`. (An older project `eaysunmlapqgnnrvctme` still
 appears in `.env`, which nothing on the live site reads.)

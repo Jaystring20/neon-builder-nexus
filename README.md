@@ -1,73 +1,56 @@
-# Welcome to your Lovable project
+# Digital Creatives Hub
 
-## Project info
+Website and internal dashboard for **Digital Creatives Hub Ltd**, a business development creative agency in Lagos. We build the brand, platforms and people behind a business's growth.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Live site:** [digitalcreativeshubltd.com](https://www.digitalcreativeshubltd.com)
 
-## How can I edit this code?
+## What it does
 
-There are several ways of editing your application.
+**Public site**
+- Services, portfolio, events and company pages
+- Free Growth Diagnostic
+- Call booking that collects the problem, budget and timing before the call
 
-**Use Lovable**
+**Team dashboard**
+- Leads, diagnostic results, call dates and notes
+- Portfolio, events, programmes and leadership content
+- Four roles (Owner, Manager, Editor, Viewer), checked on the server for every request
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+**Behind the scenes**
+- New enquiries are saved, prioritised and emailed to the team
+- Scheduled follow-up emails
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+| Area | Tools |
+|---|---|
+| Front end | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Framer Motion |
+| Server | Vercel serverless functions and scheduled jobs |
+| Data | Supabase (PostgreSQL) |
+| Email | Resend |
+| Booking | Calendly |
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## How it is organised
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```
+src/pages/            Public pages
+src/pages/admin/      Team dashboard
+api/                  Server functions for leads, diagnostics, events and admin
+supabase/migrations/  Database schema
+docs/                 Guides for the dashboard and lead flow
+```
 
-Follow these steps:
+More detail: [how leads come in](docs/lead-flow.md) and [the team dashboard](docs/admin-dashboard.md).
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Run it locally
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The settings you need are listed in `.env.example`. In development, `/api` requests go to the **live site**, so treat any form you submit as real.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Credits
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Designed and built by [Digital Creatives Hub Ltd](https://www.digitalcreativeshubltd.com/our-work).

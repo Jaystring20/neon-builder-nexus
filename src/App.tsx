@@ -13,6 +13,7 @@ import DCN from "./pages/DCN";
 import OurWork from "./pages/OurWork";
 import Blog from "./pages/Blog";
 import CaseStudies from "./pages/CaseStudies";
+import SentraCaseStudy from "./pages/case-studies/Sentra";
 import FAQ from "./pages/FAQ";
 import Careers from "./pages/Careers";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -45,6 +46,7 @@ const App = () => (
           <Route path="/dcn" element={<DCN />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/case-studies" element={<CaseStudies />} />
+          <Route path="/case-studies/sentra" element={<SentraCaseStudy />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
